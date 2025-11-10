@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>OptiAlert</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <!-- LEFT : LIVE CAMERA -->
+    <div class="box">
+        <h2>Live Webcam Monitoring</h2>
+        <img id="video" src="{{ url_for('video_feed') }}" width="100%" height="300">
+        <div style="text-align:center;">
+            <button onclick="startCam()">Start</button>
+            <button onclick="stopCam()">Stop</button>
+        </div>
+
+        <div id="metricsDisplay">
+            <p>EAR: <span id="ear">0.00</span></p>
+            <p>Blinks: <span id="blinks">0</span></p>
+            <p>PERCLOS: <span id="perclos">0</span>%</p>
+            <p>Suggestion: <span id="suggestion">Good</span></p>
+        </div>
+
+        <!-- Alarm sound -->
+        <audio id="alarmSound" src="{{ url_for('static', filename='alarm.mp3') }}" preload="auto"></audio>
+    </div>
+
+    <!-- RIGHT : IMAGE UPLOAD -->
+    <div class="box">
+        <h2>Upload Image Prediction</h2>
+        <input type="file" id="upload" accept="image/*">
+        <img id="uploadedPreview" width="100%" height="300" style="border:1px solid #000; object-fit:contain;">
+        <br>
+        <button id="predictBtn">Predict</button>
+        <p>Prediction: <span id="predictionResult" style="font-weight:bold;"></span></p>
+    </div>
+
+</div>
+
+<script>
+/* ---------------------- */
+/* START / STOP CAMERA */
+/* ---------------------- */
+function startCam() {
+    fetch("/start");
+}
+function stopCam() {
+    fetch("/stop");
+}
+
+/* ---------------------- */
+/* UPDATE METRICS LIVE */
+/* ---------------------- */
+setInterval(() => {
+    fetch("/metrics")
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("ear").textContent = data.ear.toFixed(2);
+            document.getElementById("blinks").textContent = data.blink_count;
+            document.getElementById("perclos").textContent = data.perclos.toFixed(2);
+            document.getElementById("suggestion").textContent = data.suggestion;
+
+            // Optional alarm sound when drowsiness detected
+            const alarm = document.getElementById("alarmSound");
+            if (data.suggestion.includes("⚠️") || data.suggestion.includes("😴")) {
+                alarm.play();
+            } else {
+                alarm.pause();
+                alarm.currentTime = 0;
+            }
+        });
+}, 2000);
+
+/* ---------------------- */
+/* IMAGE UPLOAD PREVIEW */
+/* ---------------------- */
+const uploadInput = document.getElementById("upload");
+const previewImg = document.getElementById("uploadedPreview");
+
+uploadInput.addEventListener("change", function () {
+    const file = this.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            previewImg.src = e.target.result; // show preview
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+/* ---------------------- */
+/* IMAGE PREDICTION */
+/* ---------------------- */
+document.getElementById("predictBtn").addEventListener("click", async () => {
+    const file = uploadInput.files[0];
+    if (!file) {
+        alert("Please upload an image first!");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const res = await fetch("/predict", { method: "POST", body: formData });
+    const data = await res.json();
+
+    document.getElementById("predictionResult").textContent = data.prediction || "No result";
+
+    // If backend returns base64 image, show it
+    if (data.image) {
+        previewImg.src = "data:image/jpeg;base64," + data.image;
+    }
+});
+</script>
+
+</body>
+</html>

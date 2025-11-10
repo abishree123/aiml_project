@@ -1,0 +1,63 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+}
+
+.container {
+    width: 90%;
+    margin: auto;
+    display: flex;
+    gap: 20px;
+}
+
+.box {
+    width: 48%;
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    border: 2px solid #222;
+}
+
+/* Make uploaded image smaller and centered */
+#imagePreview {
+    width: 80%;
+    height: 80%;
+    margin: auto;
+    display: block;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* --- Added for image upload prediction --- */
+#uploadedPreview {
+    width: 80%;
+    height: 250px;
+    margin: 10px auto;
+    display: block;
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+#predictBtn {
+    margin-top: 10px;
+    padding: 6px 15px;
+    font-weight: bold;
+    border: none;
+    border-radius: 5px;
+    background-color: #222;
+    color: white;
+    cursor: pointer;
+}
+
+#predictBtn:hover {
+    background-color: #555;
+}
+
+#predictionResult {
+    font-weight: bold;
+    color: #006400;
+    font-size: 18px;
+    display: block;
+    margin-top: 10px;
+}
